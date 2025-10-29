@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 'rooms' 컬렉션의 모든 문서에 대해 읽기 및 쓰기 허용 (온라인 게임 로직에 필수)
+    match /rooms/{roomId} {
+      allow read, write: if true;
+    }
+
+    // Firebase 서버 시간을 가져오기 위한 'timestamp' 컬렉션 규칙 (MatchmakingService에 필요)
+    match /timestamp/{document=**} {
+      allow read, write: if true;
+    }
+
+    // 명시적으로 정의되지 않은 다른 모든 문서에 대한 기본 접근 거부
+    // 이 규칙이 없다면, 정의되지 않은 모든 컬렉션에 대한 접근이 허용될 수 있습니다.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
